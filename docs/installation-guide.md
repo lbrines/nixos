@@ -8,9 +8,28 @@
    cd nixos
    ```
 
-2. **Instalar Codex CLI** (ver documentación oficial de Codex CLI). Asegúrate de contar con la versión compatible para ejecutar comandos `nix` y `git`.
+2. **Instalar Codex/OpenAI CLI**  
+   Según la [documentación oficial de OpenAI – Quickstart](https://platform.openai.com/docs/quickstart), instala la CLI con:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install --upgrade openai
+   ```
+   Verifica la instalación:
+   ```bash
+   openai api ping
+   ```
 
-3. **Autenticación**
+3. **Autenticación en Codex/OpenAI**  
+   - Exporta tu API key (obtenida desde la consola de OpenAI/Codex) y, si aplica, tu organización:
+     ```bash
+     export OPENAI_API_KEY="sk-..."
+     export OPENAI_ORG_ID="org-..."
+     ```
+   - Opcionalmente crea un archivo `.envrc` o similar para cargarlos automáticamente.
+   - Comprueba con `openai api models.list`.
+
+4. **Autenticación Git/GitHub**
    - Configura credenciales SSH (`ssh-keygen` + `ssh-add`) o tokens según GitHub.
    - Verifica conexión: `ssh -T git@github.com`.
 
