@@ -1,0 +1,30 @@
+# Ignore ISO images and other large binaries
+*.iso
+
+# Editor/OS junk
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Node / JS caches
+node_modules/
+pnpm-lock.yaml
+package-lock.json
+
+# direnv / Nix build artifacts
+.direnv/
+result
+result-*
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.tmp
