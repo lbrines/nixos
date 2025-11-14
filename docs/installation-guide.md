@@ -8,13 +8,13 @@
    cd nixos
    ```
 
-2. **Instalar Codex CLI** (consultar documentación oficial del entorno Codex y seguir los pasos de instalación en tu plataforma). Asegúrate de contar con la versión compatible para ejecutar comandos `nix` y `git`.
+2. **Instalar Codex CLI** (ver documentación oficial de Codex CLI). Asegúrate de contar con la versión compatible para ejecutar comandos `nix` y `git`.
 
 3. **Autenticación**
-   - Configura tus credenciales SSH (`ssh-keygen` + `ssh-add`) o tokens según los lineamientos de GitHub.
-   - Verifica la conexión: `ssh -T git@github.com`.
+   - Configura credenciales SSH (`ssh-keygen` + `ssh-add`) o tokens según GitHub.
+   - Verifica conexión: `ssh -T git@github.com`.
 
-> Nota: Para mayor detalle revisa la documentación oficial de Codex y GitHub sobre instalación y autenticación.
+> Nota: Consulta siempre la documentación oficial de Codex/GitHub para instalación y autenticación.
 
 ## Fase 1: Sesión Live
 ```bash
@@ -58,47 +58,60 @@ ping nixos.org -c 3   # validar red
 ```bash
 nixos-generate-config --root /mnt
 ```
-- Edita `/mnt/etc/nixos/hardware-configuration.nix` para reflejar los subvolúmenes y el dispositivo LUKS (`/dev/disk/by-uuid/<UUID-sda2>`).
+- Edita `/mnt/etc/nixos/hardware-configuration.nix` con los UUID/volúmenes correctos y el dispositivo LUKS.
 
-## Fase 4: Flake y módulos
-1. Copia el contenido del repositorio clonado (con `flake.nix`, `configuration.nix`, módulos y `home/lbrines.nix`) a `/mnt/etc/nixos`.
-2. Verifica que `configuration.nix` incluye:
-   - XFCE (`services.xserver.desktopManager.xfce.enable = true`).
-   - Firewall, PipeWire, printing, fwupd.
-   - Módulos: docker, kubernetes (kubectl/k9s/helm/minikube/virtualbox), browsers, bluetooth, keyboard, energy (zram/auto-cpufreq), vpn (openconnect + wireguard).
-   - Home Manager para `lbrines` con toolchain (awscli2, azure-cli, sops, age, krew, stern, k6, restic, alias, etc.).
+## Fase 4: Estructura del flake
+El repositorio debe contener:
+```
+flake.nix
+configuration.nix
+hardware-configuration.nix
+modules/
+  docker.nix
+  kubernetes.nix
+  browsers.nix
+  bluetooth.nix
+  keyboard.nix
+  energy.nix
+  vpn.nix
+  xfce.nix
+home/
+  lbrines.nix
+docs/
+```
+Tras clonar el repo, copia todo a `/mnt/etc/nixos`.
 
 ## Fase 5: Instalación con Flakes
 ```bash
 nixos-install --flake /mnt/etc/nixos#ellie
 ```
-- Define contraseñas para root y `lbrines` (si aplica).
+- Define contraseñas para root y `lbrines`.
 
 ## Fase 6: Reinicio
 ```bash
 exit
 reboot
 ```
-- Retira la ISO para arrancar del disco.
+- Quita la ISO para arrancar del disco.
 
 ## Fase 7: Post-instalación
 1. Inicia sesión como `lbrines`.
-2. Refresca Home Manager (si es necesario):
+2. Sincroniza Home Manager (si aplica):
    ```bash
    home-manager switch --flake /etc/nixos#lbrines
    ```
 3. Pruebas recomendadas:
-   - XFCE (`startxfce4` si no arranca en el login gráfico).
+   - XFCE (`startxfce4`).
    - Docker (`docker ps`, `docker run hello-world`).
    - DevShells (`nix develop /etc/nixos#python311`, etc.).
-   - Tooling Kubernetes (`kubectl version`, `k9s`).
+   - Kubernetes tooling (`kubectl version`, `k9s`).
    - VPNs (`openconnect --version`, `wg --version`).
-   - AnyDesk/TeamViewer, navegadores (Firefox/Chrome/Brave), AWS CLI/Azure CLI, sops/age.
+   - AnyDesk/TeamViewer, navegadores, AWS CLI/Azure CLI, sops/age.
 
 ## Fase 8: Validaciones finales
-- Probar openconnect con un perfil de prueba y Surfshark (WireGuard/OpenVPN).
-- Confirmar VirtualBox host (`modprobe vboxdrv`).
-- `bluetoothctl` para emparejar un dispositivo.
-- Revisar `systemctl status` para servicios clave (docker, NetworkManager, power-profiles-daemon, auto-cpufreq).
+- Probar openconnect y Surfshark.
+- `modprobe vboxdrv` para VirtualBox.
+- `bluetoothctl` para emparejar dispositivos.
+- Revisar `systemctl status` (docker, NetworkManager, power-profiles-daemon, auto-cpufreq).
 
-Con estas fases completas, el sistema reproduce la migración real: NixOS declarativo, XFCE, Home Manager, toolchain DevOps, VPNs y aplicaciones remotas.
+Con estas fases completas, se replica la migración real: NixOS declarativo, XFCE, Home Manager, toolchain DevOps, VPNs y apps remotas.
